@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Dual Studios — Gear Rental</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --black: #0e0e0e;
+  --white: #fafaf8;
+  --off: #f4f2ee;
+  --accent: #c8a44a;
+  --accent-light: #f5ead0;
+  --gray1: #1a1a1a;
+  --gray2: #555;
+  --gray3: #999;
+  --gray4: #ddd;
+  --gray5: #f0eeea;
+  --green: #2d7a4f;
+  --red: #c0392b;
+  --shadow: 0 2px 20px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 16px; }
+body { background: var(--off); font-family: 'Outfit', sans-serif; color: var(--black); min-height: 100vh; }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--accent); }
+
+/* HEADER */
+.header { background: var(--white); border-bottom: 1px solid var(--gray4); position: sticky; top: 0; z-index: 100; }
+.header-inner { max-width: 640px; margin: 0 auto; padding: 0 20px; }
+.logo-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0 12px; }
+.logo-text { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; color: var(--black); line-height: 1; }
+.logo-sub { font-size: 10px; font-weight: 400; color: var(--gray3); letter-spacing: 2px; text-transform: uppercase; margin-top: 3px; }
+.logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; display: inline-block; margin-right: 6px; }
+.badge { background: var(--accent-light); color: var(--accent); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+
+/* TABS */
+.tabs { display: flex; border-top: 1px solid var(--gray5); gap: 0; }
+.tab { flex: 1; background: none; border: none; padding: 12px 0; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 500; color: var(--gray3); letter-spacing: 0.5px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; text-transform: uppercase; }
+.tab.active { color: var(--black); border-bottom-color: var(--accent); }
+
+/* CONTENT */
+.content { max-width: 640px; margin: 0 auto; padding: 20px 20px 100px; }
+
+/* DATES CARD */
+.card { background: var(--white); border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.card-label { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gray3); margin-bottom: 14px; }
+.dates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.date-field label { display: block; font-size: 10px; font-weight: 600; color: var(--gray3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.date-field input[type=date] { width: 100%; background: var(--off); border: 1.5px solid var(--gray4); border-radius: 10px; padding: 10px 12px; font-family: 'Outfit', sans-serif; font-size: 14px; color: var(--black); outline: none; transition: border-color 0.2s; }
+.date-field input[type=date]:focus { border-color: var(--accent); }
+.days-pill { background: var(--black); color: var(--white); border-radius: 12px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+.days-label { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.5); letter-spacing: 1px; text-transform: uppercase; }
+.days-num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1; }
+
+/* CLIENT */
+.client-input { width: 100%; background: var(--off); border: 1.5px solid var(--gray4); border-radius: 10px; padding: 12px 14px; font-family: 'Outfit', sans-serif; font-size: 14px; color: var(--black); outline: none; transition: border-color 0.2s; }
+.client-input:focus { border-color: var(--accent); }
+
+/* SEARCH */
+.search-wrap { position: relative; margin-bottom: 16px; }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray3); font-size: 15px; pointer-events: none; }
+.search-input { width: 100%; background: var(--white); border: 1.5px solid var(--gray4); border-radius: 12px; padding: 12px 14px 12px 40px; font-family: 'Outfit', sans-serif; font-size: 14px; color: var(--black); outline: none; box-shadow: var(--shadow); transition: border-color 0.2s; }
+.search-input:focus { border-color: var(--accent); }
+
+/* CATEGORY */
+.cat-block { margin-bottom: 12px; }
+.cat-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--white); border-radius: 14px; cursor: pointer; box-shadow: var(--shadow); transition: box-shadow 0.2s; user-select: none; }
+.cat-header:active { box-shadow: none; }
+.cat-header-left { display: flex; align-items: center; gap: 12px; }
+.cat-icon { font-size: 20px; }
+.cat-name { font-size: 13px; font-weight: 600; color: var(--black); letter-spacing: 0.2px; }
+.cat-count { font-size: 11px; color: var(--gray3); font-weight: 400; }
+.cat-header-right { display: flex; align-items: center; gap: 10px; }
+.cat-total { font-size: 13px; font-weight: 600; color: var(--green); }
+.cat-chevron { color: var(--gray3); font-size: 12px; transition: transform 0.2s; }
+.cat-chevron.open { transform: rotate(180deg); }
+
+/* GEAR ROWS */
+.gear-list { background: var(--white); border-radius: 0 0 14px 14px; margin-top: 2px; overflow: hidden; box-shadow: var(--shadow); }
+.gear-row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--gray5); transition: background 0.15s; }
+.gear-row:last-child { border-bottom: none; }
+.gear-row.active { background: #fffdf5; }
+.gear-info { flex: 1; min-width: 0; }
+.gear-name { font-size: 13px; font-weight: 400; color: var(--black); line-height: 1.4; }
+.gear-rate { font-size: 11px; color: var(--gray3); margin-top: 2px; font-weight: 500; }
+.qty-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--gray4); background: var(--off); color: var(--black); font-size: 16px; font-weight: 300; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; transition: all 0.15s; }
+.qty-btn:active { background: var(--accent-light); border-color: var(--accent); }
+.qty-btn.plus.has-qty { background: var(--black); border-color: var(--black); color: var(--white); }
+.qty-num { font-size: 15px; font-weight: 600; color: var(--black); width: 20px; text-align: center; }
+.subtotal { font-size: 13px; font-weight: 600; color: var(--green); width: 52px; text-align: right; flex-shrink: 0; }
+
+/* STICKY FOOTER QUOTE */
+.sticky-footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); border-top: 1px solid var(--gray4); padding: 14px 20px 28px; z-index: 100; box-shadow: 0 -8px 30px rgba(0,0,0,0.08); }
+.footer-inner { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+.footer-total { flex: 1; }
+.footer-total-label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray3); }
+.footer-total-num { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--black); line-height: 1.1; }
+.footer-total-days { font-size: 11px; color: var(--gray3); }
+.view-btn { background: var(--black); color: var(--white); border: none; border-radius: 14px; padding: 14px 22px; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+.view-btn:disabled { background: var(--gray4); color: var(--gray3); cursor: default; }
+.view-btn:not(:disabled):active { background: var(--gray1); }
+
+/* SUMMARY */
+.summary-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.summary-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--black); }
+.edit-btn { background: none; border: 1.5px solid var(--gray4); border-radius: 10px; padding: 8px 16px; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 500; color: var(--gray2); cursor: pointer; }
+.summary-meta { font-size: 13px; color: var(--gray3); margin-top: 4px; line-height: 1.6; }
+.summary-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--gray5); gap: 12px; }
+.summary-item-name { font-size: 13px; color: var(--black); flex: 1; line-height: 1.4; }
+.summary-item-cat { font-size: 11px; color: var(--gray3); margin-top: 2px; }
+.summary-item-right { text-align: right; flex-shrink: 0; }
+.summary-item-sub { font-size: 14px; font-weight: 600; color: var(--black); }
+.summary-item-detail { font-size: 11px; color: var(--gray3); margin-top: 2px; }
+.totals-card { background: var(--white); border-radius: 16px; padding: 20px; margin-top: 20px; box-shadow: var(--shadow); }
+.totals-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; color: var(--gray2); }
+.totals-row span:last-child { font-weight: 500; color: var(--black); }
+.totals-divider { border: none; border-top: 1px solid var(--gray4); margin: 12px 0; }
+.totals-total { display: flex; justify-content: space-between; align-items: center; padding-top: 4px; }
+.totals-total-label { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; }
+.totals-total-num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--accent); }
+.deposit-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--gray3); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gray5); }
+.discount-row { display: flex; align-items: center; justify-content: space-between; }
+.discount-input { width: 52px; background: var(--off); border: 1.5px solid var(--gray4); border-radius: 8px; padding: 4px 8px; font-family: 'Outfit', sans-serif; font-size: 13px; text-align: center; outline: none; }
+.discount-input:focus { border-color: var(--accent); }
+
+/* RATE CARD */
+.rate-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+.rate-sub { font-size: 12px; color: var(--gray3); margin-bottom: 24px; line-height: 1.6; }
+.rate-cat-head { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); padding: 16px 0 8px; border-bottom: 1px solid var(--gray4); margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
+.rate-row { display: grid; grid-template-columns: 1fr 68px 80px 68px; gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--gray5); align-items: center; }
+.rate-row-name { font-size: 12px; color: var(--black); line-height: 1.4; }
+.rate-day { font-size: 13px; font-weight: 600; color: var(--black); text-align: right; }
+.rate-week { font-size: 13px; font-weight: 600; color: var(--green); text-align: right; }
+.rate-wknd { font-size: 13px; font-weight: 600; color: var(--accent); text-align: right; }
+.rate-header-row { display: grid; grid-template-columns: 1fr 68px 80px 68px; gap: 8px; padding: 8px 0 6px; }
+.rate-col-label { font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--gray3); text-align: right; }
+.rate-col-label:first-child { text-align: left; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 60px 20px; color: var(--gray3); font-size: 14px; }
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+/* FOOTER NOTE */
+.footer-note { background: var(--white); border-radius: 12px; padding: 16px; margin-top: 16px; font-size: 11px; color: var(--gray3); line-height: 1.8; box-shadow: var(--shadow); }
+
+@keyframes slideUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-up { animation: slideUp 0.25s ease; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const { useState, useMemo } = React;
+
+const GEAR = [
+  {id:1,cat:"CAMERAS",name:"RED Gemini 5K (EF or PL Mount) — Full Kit",rate:350},
+  {id:2,cat:"CAMERAS",name:"RED Komodo 6K — Full Kit",rate:375},
+  {id:3,cat:"CAMERAS",name:"Canon C50 — Full Kit",rate:275},
+  {id:4,cat:"CAMERAS",name:"Canon C80 — Full Kit (x2 available)",rate:300},
+  {id:5,cat:"CAMERAS",name:"Canon R3 Body + Accessories (6K 60p RAW)",rate:250},
+  {id:6,cat:"CAMERAS",name:"Canon R5C Body + Accessories (6K 60p RAW)",rate:225},
+  {id:7,cat:"CAMERAS",name:"Canon C70 — Full Kit",rate:250},
+  {id:8,cat:"CAMERAS",name:"Panasonic S1H — Full Kit (4K 60p)",rate:185},
+  {id:9,cat:"CAMERAS",name:"Fujifilm X100VI Digital Camera",rate:95},
+  {id:10,cat:"ACTION / 360",name:"GoPro Hero 12 (x3 available)",rate:35},
+  {id:11,cat:"ACTION / 360",name:"GoPro Hero 11",rate:25},
+  {id:12,cat:"ACTION / 360",name:"Insta360 ONE X2",rate:45},
+  {id:13,cat:"ACTION / 360",name:"Insta360 ONE RS",rate:45},
+  {id:14,cat:"DRONES / FPV",name:"DJI Mavic 4 Pro — Full Kit (NEW)",rate:250},
+  {id:15,cat:"DRONES / FPV",name:"DJI Mavic 3 Pro CINE — Full Kit",rate:225},
+  {id:16,cat:"DRONES / FPV",name:"DJI Mavic 3 + ND Filters",rate:175},
+  {id:17,cat:"DRONES / FPV",name:"DJI Phantom 4 Pro+",rate:150},
+  {id:18,cat:"DRONES / FPV",name:"Custom FPV Drone 2.5\"–5\" (per unit)",rate:85},
+  {id:19,cat:"LENSES",name:"Leica R Prime Set — 6 Lenses (19/28/35/50/90/135mm) EF",rate:350},
+  {id:20,cat:"LENSES",name:"DZO Film 20-55mm T2.8 (PL or EF)",rate:125},
+  {id:21,cat:"LENSES",name:"DZO Film 55-120mm T2.8 (PL or EF)",rate:135},
+  {id:22,cat:"LENSES",name:"Sigma 18-35mm F1.8 (EF)",rate:75},
+  {id:23,cat:"LENSES",name:"Canon 16-35mm F2.8 (EF)",rate:70},
+  {id:24,cat:"LENSES",name:"Canon 40mm F2.8 Anamorphic (EF)",rate:55},
+  {id:25,cat:"LENSES",name:"Canon 24-70mm F2.8 (EF)",rate:75},
+  {id:26,cat:"LENSES",name:"Canon RF 24-70mm F2.8 IS L (NEW)",rate:95},
+  {id:27,cat:"LENSES",name:"Canon 70-200mm F2.8 IS II (EF)",rate:85},
+  {id:28,cat:"LENSES",name:"Laowa 12mm T2.9 Zero-D Cine (EF)",rate:90},
+  {id:29,cat:"LENSES",name:"Laowa 24mm T14 2X PeriProbe (RF)",rate:110},
+  {id:30,cat:"SUPPORT / RIGS",name:"Sachtler Aktiv8 Flowtech75 Tripod System (25lb)",rate:125},
+  {id:31,cat:"SUPPORT / RIGS",name:"Sachtler Aktiv6 Flowtech75 Tripod System (16lb)",rate:105},
+  {id:32,cat:"SUPPORT / RIGS",name:"Manfrotto MT055XPRO3 Tripod + 502HD Head",rate:45},
+  {id:33,cat:"SUPPORT / RIGS",name:"Manfrotto 608 Nitrotech Fluid Head",rate:55},
+  {id:34,cat:"SUPPORT / RIGS",name:"Peak Design Carbon Fiber Travel Tripod",rate:45},
+  {id:35,cat:"SUPPORT / RIGS",name:"SmallRig Shoulder Rig",rate:35},
+  {id:36,cat:"SUPPORT / RIGS",name:"Rhino ARC 42\" Electric Slider",rate:95},
+  {id:37,cat:"SUPPORT / RIGS",name:"Easy Rig Mini Max (4.4–15.4 lbs)",rate:125},
+  {id:38,cat:"SUPPORT / RIGS",name:"Tilta Hydra Alien Car Mounting System (V-Mount)",rate:95},
+  {id:39,cat:"SUPPORT / RIGS",name:"DJI RS 4 Pro Gimbal Stabilizer Combo (NEW)",rate:85},
+  {id:40,cat:"SUPPORT / RIGS",name:"Ronin RS 3 + Monitor Mount + 2 Grips",rate:65},
+  {id:41,cat:"FOLLOW FOCUS",name:"Tilta MB-T12 Matte Box 3-Stage (NEW)",rate:45},
+  {id:42,cat:"FOLLOW FOCUS",name:"Bright Tangerine Clip-On Matte Box 2-Stage",rate:35},
+  {id:43,cat:"FOLLOW FOCUS",name:"Tilta Nucleus-M II Ultimate Kit + FIZ (NEW)",rate:95},
+  {id:44,cat:"FOLLOW FOCUS",name:"Tilta Nucleus-M Kit 2 Motors + FIZ",rate:75},
+  {id:45,cat:"FOLLOW FOCUS",name:"Tilta Nucleus Nano II FIZ Wireless",rate:55},
+  {id:46,cat:"WIRELESS / VIDEO TX",name:"Teradek Bolt 6 LT 750 SDI/HDMI Deluxe Kit (NEW)",rate:175},
+  {id:47,cat:"WIRELESS / VIDEO TX",name:"Vaxis Atom 500 HDMI Wireless",rate:95},
+  {id:48,cat:"WIRELESS / VIDEO TX",name:"DJI SDR Wireless System HDMI/SDI (NEW)",rate:115},
+  {id:49,cat:"FILTERS",name:"Tiffen 4x5.65\" IRND Set (.3/.6/.9/1.5/1.8/2.1)",rate:55},
+  {id:50,cat:"FILTERS",name:"Tiffen ND .9 + 1.2 82mm Front Thread Set",rate:20},
+  {id:51,cat:"FILTERS",name:"Black Pro-Mist 1/4 + 1/2 Set",rate:20},
+  {id:52,cat:"FILTERS",name:"Tiffen 4x5.65\" Pearlescent 1/4 (NEW)",rate:25},
+  {id:53,cat:"FILTERS",name:"Tiffen 82mm Black Satin 1/8 x2 (NEW)",rate:18},
+  {id:54,cat:"FILTERS",name:"Anamorphix FX Anamorphic Filter",rate:25},
+  {id:55,cat:"MONITORS",name:"SmallHD 702 High Bright 7\" 1000-Nit",rate:65},
+  {id:56,cat:"MONITORS",name:"SmallHD CINE 5 Touchscreen On-Camera Monitor",rate:55},
+  {id:57,cat:"MONITORS",name:"SmallHD Indie 7\" 1000-Nit",rate:60},
+  {id:58,cat:"MONITORS",name:"Portkeys BM5WR 5\" Ultra Bright 2200-Nit",rate:55},
+  {id:59,cat:"MONITORS",name:"Atomos Sumo 19\" SE HDR Monitor/Recorder/Switcher",rate:125},
+  {id:60,cat:"LIGHTING",name:"Astera 8x FP1 Titan Tube Kit with Charging Case",rate:295},
+  {id:61,cat:"LIGHTING",name:"NanLite PavoTube 15C 2' RGBW LED Tubes (x2 Kit)",rate:65},
+  {id:62,cat:"LIGHTING",name:"Nanlite Forza 500 LED Monolight + Fresnel",rate:125},
+  {id:63,cat:"LIGHTING",name:"Westcott Flex Bi-Color LED Mat 2-Light Cine Kit",rate:95},
+  {id:64,cat:"LIGHTING",name:"Aputure STORM 1200x (NEW)",rate:225},
+  {id:65,cat:"LIGHTING",name:"Aputure LS 600x Pro Bi-Color LED",rate:175},
+  {id:66,cat:"LIGHTING",name:"Aputure C300d Mark II LED Kit",rate:145},
+  {id:67,cat:"LIGHTING",name:"Aputure Light Dome II Softbox 35\" Octagon",rate:35},
+  {id:68,cat:"LIGHTING",name:"Aputure Spotlight Mount Set 26° w/ Iris + Gobos",rate:55},
+  {id:69,cat:"LIGHTING",name:"Aputure STORM 80c + Fresnel (NEW)",rate:95},
+  {id:70,cat:"LIGHTING",name:"Amaran 300c RGB LED Monolight",rate:85},
+  {id:71,cat:"LIGHTING",name:"NanLite Forza 60B Bi-Color LED (x2)",rate:55},
+  {id:72,cat:"LIGHTING",name:"Magmatic Magma Prime 700W Water-Based Hazer",rate:95},
+  {id:73,cat:"AUDIO",name:"Rode Wireless GO II 2-Person Kit (x2 available)",rate:45},
+  {id:74,cat:"AUDIO",name:"Rode Lavalier Mic",rate:20},
+  {id:75,cat:"AUDIO",name:"Sennheiser Lavalier Mic",rate:25},
+  {id:76,cat:"AUDIO",name:"Hollyland Solidcom C1 Pro 8-Person Intercom (NEW)",rate:95},
+  {id:77,cat:"AUDIO",name:"Eartec Ultralite 4-Person Headset Kit",rate:55},
+  {id:78,cat:"AUDIO",name:"Motorola CP200 UHF Radio Set x6 (NEW)",rate:65},
+  {id:79,cat:"GRIP",name:"Kupo 40\" C-Stand Turtle Base Kit x9 (9.7')",rate:55},
+  {id:80,cat:"GRIP",name:"Heavy Duty Combo 3-Rise C-Stand 42\" x2 (NEW)",rate:45},
+  {id:81,cat:"GRIP",name:"Matthews Apple Box Set (4 boxes)",rate:25},
+  {id:82,cat:"GRIP",name:"Matthews 48\"x48\" Solid Scrim + White Silk",rate:35},
+  {id:83,cat:"GRIP",name:"Westcott Scrim Jim Cine Floppy Cutter 4x8'",rate:30},
+  {id:84,cat:"GRIP",name:"20lb Sandbags x20",rate:25},
+  {id:85,cat:"GRIP",name:"44ft x 12ft Black Cloth",rate:45},
+  {id:86,cat:"GRIP",name:"130ft Black Pipe + Drape (7–12ft height)",rate:85},
+  {id:87,cat:"GRIP",name:"Inovativ Cart 42\" + Monitor Mount + C-Stand Holder",rate:55},
+  {id:88,cat:"GRIP",name:"EcoFlow RIVER 2 Pro 768Wh Portable Power Station",rate:45},
+];
+
+const CATEGORIES = [...new Set(GEAR.map(g => g.cat))];
+const CAT_ICONS = {
+  "CAMERAS":"🎥","ACTION / 360":"🏄","DRONES / FPV":"🚁","LENSES":"🔭",
+  "SUPPORT / RIGS":"🎬","FOLLOW FOCUS":"🎯","WIRELESS / VIDEO TX":"📡",
+  "FILTERS":"🔮","MONITORS":"🖥️","LIGHTING":"💡","AUDIO":"🎙️","GRIP":"🔧"
+};
+const fmt = n => "$" + Math.round(n).toLocaleString();
+
+function App() {
+  const [qty, setQty] = useState({});
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [discount, setDiscount] = useState(0);
+  const [openCats, setOpenCats] = useState(() => Object.fromEntries(CATEGORIES.map(c => [c, false])));
+  const [clientName, setClientName] = useState("");
+  const [activeTab, setActiveTab] = useState("checkout");
+  const [search, setSearch] = useState("");
+
+  const days = useMemo(() => {
+    if (!startDate || !endDate) return 1;
+    return Math.max(1, Math.ceil((new Date(endDate) - new Date(startDate)) / 86400000) + 1);
+  }, [startDate, endDate]);
+
+  const selectedItems = useMemo(() =>
+    GEAR.filter(g => (qty[g.id] || 0) > 0).map(g => ({
+      ...g, qty: qty[g.id], subtotal: qty[g.id] * g.rate * days
+    })), [qty, days]);
+
+  const subtotal = selectedItems.reduce((s, i) => s + i.subtotal, 0);
+  const discountAmt = subtotal * (discount / 100);
+  const waiver = subtotal * 0.10;
+  const tax = (subtotal - discountAmt + waiver) * 0.0875;
+  const total = subtotal - discountAmt + waiver + tax;
+  const deposit = total * 0.5;
+
+  const inc = id => setQty(p => ({ ...p, [id]: (p[id] || 0) + 1 }));
+  const dec = id => setQty(p => ({ ...p, [id]: Math.max(0, (p[id] || 0) - 1) }));
+
+  const filteredGear = search
+    ? GEAR.filter(g => g.name.toLowerCase().includes(search.toLowerCase()) || g.cat.toLowerCase().includes(search.toLowerCase()))
+    : GEAR;
+  const filteredCats = [...new Set(filteredGear.map(g => g.cat))];
+
+  const e = React.createElement;
+
+  return e("div", null,
+    // HEADER
+    e("div", { className: "header" },
+      e("div", { className: "header-inner" },
+        e("div", { className: "logo-row" },
+          e("div", null,
+            e("div", { className: "logo-text" },
+              e("span", { className: "logo-dot" }),
+              "Dual Studios"
+            ),
+            e("div", { className: "logo-sub" }, "Gear Rental · Minneapolis")
+          ),
+          selectedItems.length > 0 && e("div", { className: "badge" }, selectedItems.length + " item" + (selectedItems.length !== 1 ? "s" : ""))
+        ),
+        e("div", { className: "tabs" },
+          [["checkout","Checkout"], ["summary","Summary"], ["rates","Rates"]].map(([id, label]) =>
+            e("button", { key: id, className: "tab" + (activeTab === id ? " active" : ""), onClick: () => setActiveTab(id) },
+              id === "summary" && selectedItems.length > 0 ? label + " (" + selectedItems.length + ")" : label
+            )
+          )
+        )
+      )
+    ),
+
+    // CHECKOUT
+    activeTab === "checkout" && e("div", { className: "content slide-up" },
+      // Dates card
+      e("div", { className: "card" },
+        e("div", { className: "card-label" }, "Rental Period"),
+        e("div", { className: "dates-grid" },
+          e("div", { className: "date-field" },
+            e("label", null, "Start Date"),
+            e("input", { type: "date", value: startDate, onChange: ev => setStartDate(ev.target.value) })
+          ),
+          e("div", { className: "date-field" },
+            e("label", null, "End Date"),
+            e("input", { type: "date", value: endDate, onChange: ev => setEndDate(ev.target.value) })
+          )
+        ),
+        e("div", { className: "days-pill" },
+          e("span", { className: "days-label" }, "Total Days"),
+          e("span", { className: "days-num" }, startDate && endDate ? days : "—")
+        )
+      ),
+
+      // Client card
+      e("div", { className: "card" },
+        e("div", { className: "card-label" }, "Client"),
+        e("input", { className: "client-input", placeholder: "Name or Production Company", value: clientName, onChange: ev => setClientName(ev.target.value) })
+      ),
+
+      // Search
+      e("div", { className: "search-wrap" },
+        e("span", { className: "search-icon" }, "🔍"),
+        e("input", { className: "search-input", placeholder: "Search gear...", value: search, onChange: ev => setSearch(ev.target.value) })
+      ),
+
+      // Categories
+      filteredCats.map(cat => {
+        const items = filteredGear.filter(g => g.cat === cat);
+        const isOpen = search ? true : openCats[cat];
+        const catTotal = items.filter(g => qty[g.id] > 0).reduce((s, g) => s + (qty[g.id] * g.rate * days), 0);
+        const hasSelected = items.some(g => qty[g.id] > 0);
+
+        return e("div", { key: cat, className: "cat-block" },
+          e("div", { className: "cat-header", onClick: () => !search && setOpenCats(p => ({ ...p, [cat]: !p[cat] })) },
+            e("div", { className: "cat-header-left" },
+              e("span", { className: "cat-icon" }, CAT_ICONS[cat] || "📦"),
+              e("div", null,
+                e("div", { className: "cat-name" }, cat),
+                e("div", { className: "cat-count" }, items.length + " items" + (hasSelected ? " · " + items.filter(g=>qty[g.id]>0).length + " selected" : ""))
+              )
+            ),
+            e("div", { className: "cat-header-right" },
+              catTotal > 0 && e("span", { className: "cat-total" }, fmt(catTotal)),
+              !search && e("span", { className: "cat-chevron" + (isOpen ? " open" : "") }, "▾")
+            )
+          ),
+          isOpen && e("div", { className: "gear-list" },
+            items.map(gear => {
+              const q = qty[gear.id] || 0;
+              return e("div", { key: gear.id, className: "gear-row" + (q > 0 ? " active" : "") },
+                e("div", { className: "gear-info" },
+                  e("div", { className: "gear-name" }, gear.name),
+                  e("div", { className: "gear-rate" }, fmt(gear.rate) + " / day")
+                ),
+                e("div", { className: "qty-controls" },
+                  q > 0 && e("button", { className: "qty-btn minus", onClick: () => dec(gear.id) }, "−"),
+                  q > 0 && e("span", { className: "qty-num" }, q),
+                  e("button", { className: "qty-btn plus" + (q > 0 ? " has-qty" : ""), onClick: () => inc(gear.id) }, "+")
+                ),
+                q > 0 && e("div", { className: "subtotal" }, fmt(q * gear.rate * days))
+              );
+            })
+          )
+        );
+      })
+    ),
+
+    // SUMMARY TAB
+    activeTab === "summary" && e("div", { className: "content slide-up" },
+      e("div", { className: "summary-header" },
+        e("div", null,
+          e("div", { className: "summary-title" }, "Summary"),
+          e("div", { className: "summary-meta" },
+            clientName ? "Client: " + clientName : "",
+            clientName && (startDate || endDate) ? " · " : "",
+            startDate && endDate ? startDate + " → " + endDate + " (" + days + " day" + (days !== 1 ? "s" : "") + ")" : ""
+          )
+        ),
+        e("button", { className: "edit-btn", onClick: () => setActiveTab("checkout") }, "← Edit")
+      ),
+
+      selectedItems.length === 0
+        ? e("div", { className: "empty" },
+            e("div", { className: "empty-icon" }, "🎬"),
+            e("div", null, "No gear selected yet."),
+            e("div", { style: { marginTop: 8, fontSize: 12 } }, "Go to Checkout to add items.")
+          )
+        : e("div", null,
+            e("div", { className: "card" },
+              selectedItems.map(item =>
+                e("div", { key: item.id, className: "summary-item" },
+                  e("div", null,
+                    e("div", { className: "summary-item-name" }, item.name),
+                    e("div", { className: "summary-item-cat" }, item.cat)
+                  ),
+                  e("div", { className: "summary-item-right" },
+                    e("div", { className: "summary-item-sub" }, fmt(item.subtotal)),
+                    e("div", { className: "summary-item-detail" }, fmt(item.rate) + " × " + item.qty + " × " + days + "d")
+                  )
+                )
+              )
+            ),
+            e("div", { className: "totals-card" },
+              e("div", { className: "card-label" }, "Quote Breakdown"),
+              e("div", { className: "totals-row" },
+                e("span", null, "Equipment Subtotal"),
+                e("span", null, fmt(subtotal))
+              ),
+              e("div", { className: "totals-row discount-row" },
+                e("span", null, "Discount"),
+                e("div", { style: { display: "flex", alignItems: "center", gap: 6 } },
+                  e("input", { className: "discount-input", type: "number", min: 0, max: 100, value: discount, onChange: ev => setDiscount(Math.min(100, Math.max(0, parseInt(ev.target.value)||0))) }),
+                  e("span", { style: { fontSize: 12, color: "var(--gray3)" } }, "%"),
+                  discountAmt > 0 && e("span", { style: { color: "var(--red)", fontWeight: 600, fontSize: 13 } }, "−" + fmt(discountAmt))
+                )
+              ),
+              e("div", { className: "totals-row" },
+                e("span", null, "Damage Waiver (10%)"),
+                e("span", null, fmt(waiver))
+              ),
+              e("div", { className: "totals-row" },
+                e("span", null, "Tax (8.75%)"),
+                e("span", null, fmt(tax))
+              ),
+              e("hr", { className: "totals-divider" }),
+              e("div", { className: "totals-total" },
+                e("span", { className: "totals-total-label" }, "Total Due"),
+                e("span", { className: "totals-total-num" }, fmt(total))
+              ),
+              e("div", { className: "deposit-row" },
+                e("span", null, "Required Deposit (50%)"),
+                e("span", { style: { fontWeight: 600, color: "var(--black)" } }, fmt(deposit))
+              )
+            ),
+            e("div", { className: "footer-note" },
+              "Dual Studios · sam@dualstudios.co · dualstudios.co", e("br"),
+              "50% deposit required to hold dates. All rentals subject to damage waiver + applicable taxes."
+            )
+          )
+    ),
+
+    // RATE CARD
+    activeTab === "rates" && e("div", { className: "content slide-up" },
+      e("div", { className: "rate-title" }, "Rate Card"),
+      e("div", { className: "rate-sub" }, "Weekly = 4× day rate (5 days for price of 4)\nWeekend = 1.5× day rate"),
+      e("div", { className: "rate-header-row" },
+        e("div", { className: "rate-col-label" }, "Equipment"),
+        e("div", { className: "rate-col-label" }, "Day"),
+        e("div", { className: "rate-col-label" }, "Weekly"),
+        e("div", { className: "rate-col-label" }, "Wknd")
+      ),
+      CATEGORIES.map(cat =>
+        e("div", { key: cat },
+          e("div", { className: "rate-cat-head" },
+            e("span", null, CAT_ICONS[cat]),
+            e("span", null, cat)
+          ),
+          GEAR.filter(g => g.cat === cat).map(gear =>
+            e("div", { key: gear.id, className: "rate-row" },
+              e("div", { className: "rate-row-name" }, gear.name),
+              e("div", { className: "rate-day" }, fmt(gear.rate)),
+              e("div", { className: "rate-week" }, fmt(gear.rate * 4)),
+              e("div", { className: "rate-wknd" }, fmt(gear.rate * 1.5))
+            )
+          )
+        )
+      )
+    ),
+
+    // STICKY FOOTER
+    activeTab === "checkout" && e("div", { className: "sticky-footer" },
+      e("div", { className: "footer-inner" },
+        e("div", { className: "footer-total" },
+          e("div", { className: "footer-total-label" }, "Running Total"),
+          e("div", { className: "footer-total-num" }, fmt(total)),
+          startDate && endDate && e("div", { className: "footer-total-days" }, days + " day" + (days !== 1 ? "s" : ""))
+        ),
+        e("button", {
+          className: "view-btn",
+          disabled: selectedItems.length === 0,
+          onClick: () => setActiveTab("summary")
+        }, "View Quote →")
+      )
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
